@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi primer juego</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>🌟 KATT - ¡Atrapa los Huevos Mágicos! 🥚✨</h1>
+  <p id="instructions">🎮 Usa las flechas ← → o A/D para mover la pala. ¡Atrapa los huevos de colores! 🌈</p>
+    <div id="game-container">
+    <canvas id="game" width="600" height="400"></canvas>
+    <div id="overlay" class="overlay hidden">Pausado</div>
+
+    <div id="hud">
+      <span id="score">Puntos: 0</span>
+      <span id="lives">Vidas: 3</span>
+      <span id="missed">Huevos perdidos: 0</span>
+      <span id="controls-inline">
+        <button id="pauseBtn" class="text-btn" title="Pausar">Pausar</button>
+        <button id="startBtn" class="text-btn" title="Reiniciar">Reiniciar</button>
+        <button class="text-btn" onclick="location.href='menu.html'" title="Menú">🏠 Menú</button>
+      </span>
+    </div>
+  </div>
+  <script src="js/game.js"></script>
+</body>
+</html>

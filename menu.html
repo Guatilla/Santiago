@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katt - Menú de Juegos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: bgShift 10s ease infinite;
+        }
+        @keyframes bgShift { 
+            0%, 100% { filter: hue-rotate(0deg); } 
+            50% { filter: hue-rotate(20deg); } 
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 4em;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .subtitle {
+            color: #fff;
+            font-size: 1.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 50px;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            padding: 20px;
+        }
+        
+        .game-card {
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-decoration: none;
+            color: #333;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+        
+        .game-icon {
+            font-size: 5em;
+            margin-bottom: 15px;
+            animation: wiggle 3s ease-in-out infinite;
+        }
+        
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        
+        .game-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+        
+        .game-description {
+            font-size: 1em;
+            color: #636e72;
+            line-height: 1.4;
+        }
+        
+        .game-card.rainbow { border: 5px solid transparent; background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #ff6b9d, #f8b500, #38ef7d, #3498db, #9b59b6) border-box; }
+        .game-card.yellow { border: 5px solid #ffd700; }
+        .game-card.blue { border: 5px solid #3498db; }
+        .game-card.green { border: 5px solid #2ecc71; }
+        .game-card.red { border: 5px solid #e74c3c; }
+        .game-card.purple { border: 5px solid #9b59b6; }
+    </style>
+</head>
+<body>
+    <h1>🎮 KATT GAMES 🎮</h1>
+    <p class="subtitle">¡Elige tu juego favorito!</p>
+    
+    <div class="games-grid">
+        <a href="index.html" class="game-card rainbow">
+            <div class="game-icon">🥚</div>
+            <div class="game-title">Atrapa Huevos</div>
+            <div class="game-description">¡Mueve la pala y atrapa los huevos de colores!</div>
+        </a>
+        
+        <a href="memory.html" class="game-card yellow">
+            <div class="game-icon">🧠</div>
+            <div class="game-title">Memoria</div>
+            <div class="game-description">¡Encuentra las parejas de cartas iguales!</div>
+        </a>
+        
+        <a href="runner.html" class="game-card blue">
+            <div class="game-icon">🦘</div>
+            <div class="game-title">Salta y Corre</div>
+            <div class="game-description">¡Salta obstáculos y corre lo más lejos que puedas!</div>
+        </a>
+        
+        <a href="pintar.html" class="game-card green">
+            <div class="game-icon">🎨</div>
+            <div class="game-title">Pintar</div>
+            <div class="game-description">¡Dibuja y colorea lo que quieras!</div>
+        </a>
+        
+        <a href="simon.html" class="game-card red">
+            <div class="game-icon">🎵</div>
+            <div class="game-title">Simón Dice</div>
+            <div class="game-description">¡Repite la secuencia de colores!</div>
+        </a>
+        
+        <a href="burbujas.html" class="game-card purple">
+            <div class="game-icon">🫧</div>
+            <div class="game-title">Burbujas</div>
+            <div class="game-description">¡Explota todas las burbujas de colores!</div>
+        </a>
+        
+        <a href="laberinto.html" class="game-card yellow">
+            <div class="game-icon">🌀</div>
+            <div class="game-title">Laberinto</div>
+            <div class="game-description">¡Encuentra la salida del laberinto mágico!</div>
+        </a>
+        
+        <a href="topos.html" class="game-card green">
+            <div class="game-icon">🔨</div>
+            <div class="game-title">Golpea Topos</div>
+            <div class="game-description">¡Golpea los topos que salen de los hoyos!</div>
+        </a>
+        
+        <a href="estrellas.html" class="game-card blue">
+            <div class="game-icon">⭐</div>
+            <div class="game-title">Atrapa Estrellas</div>
+            <div class="game-description">¡Atrapa las estrellas mágicas que caen!</div>
+        </a>
+        
+        <a href="carrera.html" class="game-card red">
+            <div class="game-icon">🏎️</div>
+            <div class="game-title">Carrera Loca</div>
+            <div class="game-description">¡Conduce rápido y evita los autos!</div>
+        </a>
+        
+        <a href="lego.html" class="game-card rainbow">
+            <div class="game-icon">🧱</div>
+            <div class="game-title">Constructor LEGO</div>
+            <div class="game-description">¡Construye con bloques de colores!</div>
+        </a>
+        
+        <a href="torre.html" class="game-card purple">
+            <div class="game-icon">🏗️</div>
+            <div class="game-title">Torre de Bloques</div>
+            <div class="game-description">¡Apila bloques lo más alto posible!</div>
+        </a>
+        
+        <a href="vestir.html" class="game-card rainbow">
+            <div class="game-icon">👗</div>
+            <div class="game-title">Fashion Star</div>
+            <div class="game-description">¡Viste a tu avatar según el tema!</div>
+        </a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constructor de Bloques</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            margin: 20px 0;
+        }
+        
+        .toolbar {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .block-btn {
+            width: 80px;
+            height: 60px;
+            border: 3px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            position: relative;
+        }
+        
+        .block-btn::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .block-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .block-btn.active {
+            border: 5px solid #000;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ff6b9d 0%, #f8b500 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .canvas-container {
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        canvas {
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            cursor: crosshair;
+            background: linear-gradient(180deg, #e3f2fd 0%, #fff 50%, #8B4513 100%);
+        }
+        
+        .info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧱 Constructor de Bloques LEGO 🧱</h1>
+    
+    <div class="info">Bloques colocados: <span id="blockCount">0</span></div>
+    
+    <div class="toolbar">
+        <div class="block-btn active" style="background-color: #ff0000;" onclick="setColor('#ff0000')" title="Rojo"></div>
+        <div class="block-btn" style="background-color: #0066ff;" onclick="setColor('#0066ff')" title="Azul"></div>
+        <div class="block-btn" style="background-color: #00cc00;" onclick="setColor('#00cc00')" title="Verde"></div>
+        <div class="block-btn" style="background-color: #ffff00;" onclick="setColor('#ffff00')" title="Amarillo"></div>
+        <div class="block-btn" style="background-color: #ff6600;" onclick="setColor('#ff6600')" title="Naranja"></div>
+        <div class="block-btn" style="background-color: #9900ff;" onclick="setColor('#9900ff')" title="Morado"></div>
+        <div class="block-btn" style="background-color: #00cccc;" onclick="setColor('#00cccc')" title="Cyan"></div>
+        <div class="block-btn" style="background-color: #ff69b4;" onclick="setColor('#ff69b4')" title="Rosa"></div>
+        <div class="block-btn" style="background-color: #ffffff;" onclick="setColor('#ffffff')" title="Blanco"></div>
+        <div class="block-btn" style="background-color: #333333;" onclick="setColor('#333333')" title="Negro"></div>
+        
+        <button onclick="undoBlock()">↩️ Deshacer</button>
+        <button onclick="clearBlocks()">🗑️ Limpiar Todo</button>
+        <button onclick="saveCreation()">💾 Guardar</button>
+        <button onclick="location.href='menu.html'">🏠 Menú</button>
+    </div>
+    
+    <div class="canvas-container">
+        <canvas id="canvas" width="800" height="600"></canvas>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        const blockWidth = 80;
+        const blockHeight = 40;
+        const gridSize = 20;
+        
+        let blocks = [];
+        let currentColor = '#ff0000';
+        let ghostBlock = null;
+        
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) / gridSize) * gridSize;
+            const y = Math.floor((e.clientY - rect.top) / gridSize) * gridSize;
+            ghostBlock = { x, y, width: blockWidth, height: blockHeight, color: currentColor };
+            draw();
+        });
+        
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) / gridSize) * gridSize;
+            const y = Math.floor((e.clientY - rect.top) / gridSize) * gridSize;
+            
+            // Check if clicking on existing block to remove it
+            for (let i = blocks.length - 1; i >= 0; i--) {
+                const block = blocks[i];
+                if (x >= block.x && x < block.x + block.width &&
+                    y >= block.y && y < block.y + block.height) {
+                    blocks.splice(i, 1);
+                    updateBlockCount();
+                    playSound(200, 50);
+                    draw();
+                    return;
+                }
+            }
+            
+            // Add new block
+            blocks.push({
+                x: x,
+                y: y,
+                width: blockWidth,
+                height: blockHeight,
+                color: currentColor
+            });
+            updateBlockCount();
+            playSound(400, 100);
+            draw();
+        });
+        
+        function drawBlock(block, isGhost = false) {
+            ctx.save();
+            
+            // Shadow
+            if (!isGhost) {
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                ctx.fillRect(block.x + 3, block.y + 3, block.width, block.height);
+            }
+            
+            // Main block
+            ctx.globalAlpha = isGhost ? 0.5 : 1;
+            ctx.fillStyle = block.color;
+            ctx.fillRect(block.x, block.y, block.width, block.height);
+            
+            // Border
+            ctx.strokeStyle = darkenColor(block.color);
+            ctx.lineWidth = 3;
+            ctx.strokeRect(block.x, block.y, block.width, block.height);
+            
+            // 3D effect - top
+            ctx.fillStyle = lightenColor(block.color);
+            ctx.beginPath();
+            ctx.moveTo(block.x, block.y);
+            ctx.lineTo(block.x + block.width, block.y);
+            ctx.lineTo(block.x + block.width - 5, block.y + 5);
+            ctx.lineTo(block.x + 5, block.y + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            // 3D effect - side
+            ctx.fillStyle = darkenColor(block.color);
+            ctx.beginPath();
+            ctx.moveTo(block.x + block.width, block.y);
+            ctx.lineTo(block.x + block.width, block.y + block.height);
+            ctx.lineTo(block.x + block.width - 5, block.y + block.height - 5);
+            ctx.lineTo(block.x + block.width - 5, block.y + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            // LEGO studs
+            const studSize = 8;
+            const studSpacing = 20;
+            ctx.fillStyle = lightenColor(block.color);
+            for (let sx = block.x + 15; sx < block.x + block.width - 10; sx += studSpacing) {
+                for (let sy = block.y + 10; sy < block.y + block.height - 10; sy += studSpacing) {
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, studSize, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = darkenColor(block.color);
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+            
+            ctx.restore();
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid (subtle)
+            ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw all blocks
+            blocks.forEach(block => drawBlock(block));
+            
+            // Draw ghost block
+            if (ghostBlock) {
+                drawBlock(ghostBlock, true);
+            }
+        }
+        
+        function setColor(color) {
+            currentColor = color;
+            document.querySelectorAll('.block-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function undoBlock() {
+            if (blocks.length > 0) {
+                blocks.pop();
+                updateBlockCount();
+                playSound(300, 50);
+                draw();
+            }
+        }
+        
+        function clearBlocks() {
+            if (confirm('¿Quieres borrar toda tu construcción?')) {
+                blocks = [];
+                updateBlockCount();
+                draw();
+            }
+        }
+        
+        function saveCreation() {
+            const dataURL = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'mi-construccion-lego.png';
+            link.href = dataURL;
+            link.click();
+            alert('¡Tu construcción ha sido guardada! 🎉');
+        }
+        
+        function updateBlockCount() {
+            document.getElementById('blockCount').textContent = blocks.length;
+        }
+        
+        function lightenColor(color) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const r = Math.min(255, (num >> 16) + 60);
+            const g = Math.min(255, ((num >> 8) & 0x00FF) + 60);
+            const b = Math.min(255, (num & 0x0000FF) + 60);
+            return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+        }
+        
+        function darkenColor(color) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const r = Math.max(0, (num >> 16) - 40);
+            const g = Math.max(0, ((num >> 8) & 0x00FF) - 40);
+            const b = Math.max(0, (num & 0x0000FF) - 40);
+            return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+        }
+        
+        function playSound(freq, duration) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.1;
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration / 1000);
+            } catch(e) {}
+        }
+        
+        draw();
+    </script>
+</body>
+</html>

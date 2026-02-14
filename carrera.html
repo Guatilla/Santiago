@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrera Loca</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            margin: 20px 0;
+        }
+        
+        .score-board {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        canvas {
+            background: #555;
+            border: 5px solid #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d3436;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        .instructions {
+            color: #fff;
+            font-size: 1.3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏎️ Carrera Loca 🏎️</h1>
+    
+    <div class="score-board">
+        <div class="score">Distancia: <span id="distance">0</span>m</div>
+        <div class="score">Velocidad: <span id="speed">0</span> km/h</div>
+    </div>
+    
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+    
+    <div class="controls">
+        <button onclick="resetGame()">🔄 Reiniciar</button>
+        <button onclick="location.href='menu.html'">🏠 Menú</button>
+    </div>
+    
+    <p class="instructions">Usa ⬅️ ➡️ para moverte y evitar los autos</p>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const laneWidth = 100;
+        const lanes = [50, 150, 250, 350];
+        
+        let player = {
+            lane: 1,
+            x: lanes[1],
+            y: 450,
+            width: 60,
+            height: 100,
+            emoji: '🏎️',
+            targetX: lanes[1]
+        };
+        
+        let cars = [];
+        let distance = 0;
+        let speed = 5;
+        let gameRunning = true;
+        let roadOffset = 0;
+        
+        const carEmojis = ['🚗', '🚙', '🚕', '🚌', '🚐', '🏎️', '🚓'];
+        
+        function spawnCar() {
+            if (Math.random() < 0.02 && cars.length < 5) {
+                const lane = Math.floor(Math.random() * 4);
+                cars.push({
+                    lane: lane,
+                    x: lanes[lane],
+                    y: -100,
+                    width: 60,
+                    height: 100,
+                    emoji: carEmojis[Math.floor(Math.random() * carEmojis.length)]
+                });
+            }
+        }
+        
+        function update() {
+            if (!gameRunning) return;
+            
+            // Move player to target lane
+            player.x += (player.targetX - player.x) * 0.2;
+            
+            // Update cars
+            for (let i = cars.length - 1; i >= 0; i--) {
+                cars[i].y += speed;
+                
+                // Remove off-screen cars
+                if (cars[i].y > canvas.height) {
+                    cars.splice(i, 1);
+                    distance += 10;
+                    document.getElementById('distance').textContent = distance;
+                }
+            }
+            
+            // Check collisions
+            for (let car of cars) {
+                if (Math.abs(player.x - car.x) < 50 && 
+                    Math.abs(player.y - car.y) < 80) {
+                    gameOver();
+                }
+            }
+            
+            // Increase speed
+            if (distance % 100 === 0 && distance > 0) {
+                speed += 0.1;
+            }
+            
+            document.getElementById('speed').textContent = Math.floor(speed * 20);
+            
+            // Update road animation
+            roadOffset += speed;
+            if (roadOffset > 40) roadOffset = 0;
+            
+            spawnCar();
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw road
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grass
+            ctx.fillStyle = '#2d7a2d';
+            ctx.fillRect(0, 0, 20, canvas.height);
+            ctx.fillRect(canvas.width - 20, 0, 20, canvas.height);
+            
+            // Draw lane lines
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([20, 20]);
+            ctx.lineDashOffset = -roadOffset;
+            
+            for (let i = 1; i < 4; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * laneWidth, 0);
+                ctx.lineTo(i * laneWidth, canvas.height);
+                ctx.stroke();
+            }
+            
+            ctx.setLineDash([]);
+            
+            // Draw side lines
+            ctx.strokeStyle = '#ffff00';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(20, 0);
+            ctx.lineTo(20, canvas.height);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 20, 0);
+            ctx.lineTo(canvas.width - 20, canvas.height);
+            ctx.stroke();
+            
+            // Draw cars
+            ctx.font = '60px Arial';
+            ctx.textAlign = 'center';
+            for (let car of cars) {
+                ctx.fillText(car.emoji, car.x, car.y + 50);
+            }
+            
+            // Draw player
+            ctx.fillText(player.emoji, player.x, player.y + 50);
+            
+            // Draw speedometer effect
+            if (speed > 7) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 10; i++) {
+                    const y = (i * 80 - roadOffset * 3) % canvas.height;
+                    ctx.beginPath();
+                    ctx.moveTo(30, y);
+                    ctx.lineTo(40, y);
+                    ctx.moveTo(canvas.width - 30, y);
+                    ctx.lineTo(canvas.width - 40, y);
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            ctx.fillStyle = 'rgba(0,0,0,0.7)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fff';
+            ctx.font = '40px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('💥 Choque! 💥', canvas.width/2, canvas.height/2 - 30);
+            ctx.font = '25px Arial';
+            ctx.fillText('Distancia: ' + distance + 'm', canvas.width/2, canvas.height/2 + 20);
+        }
+        
+        function resetGame() {
+            player.lane = 1;
+            player.x = lanes[1];
+            player.targetX = lanes[1];
+            cars = [];
+            distance = 0;
+            speed = 5;
+            gameRunning = true;
+            roadOffset = 0;
+            document.getElementById('distance').textContent = 0;
+            document.getElementById('speed').textContent = 0;
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            if (e.key === 'ArrowLeft' && player.lane > 0) {
+                player.lane--;
+                player.targetX = lanes[player.lane];
+                playSound(300, 50);
+            } else if (e.key === 'ArrowRight' && player.lane < 3) {
+                player.lane++;
+                player.targetX = lanes[player.lane];
+                playSound(300, 50);
+            }
+        });
+        
+        function playSound(freq, duration) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.2;
+                osc.start();
+                osc.stop(ctx.currentTime + duration / 1000);
+            } catch(e) {}
+        }
+        
+        gameLoop();
+    </script>
+</body>
+</html>

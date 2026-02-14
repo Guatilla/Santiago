@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laberinto</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            margin: 20px 0;
+        }
+        
+        .score {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        canvas {
+            background: #fff;
+            border: 5px solid #2d3436;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d3436;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        .instructions {
+            color: #fff;
+            font-size: 1.3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌀 Laberinto Mágico 🌀</h1>
+    
+    <div class="score">Nivel: <span id="level">1</span> | Tiempo: <span id="time">0</span>s</div>
+    
+    <canvas id="gameCanvas" width="600" height="600"></canvas>
+    
+    <div class="controls">
+        <button onclick="resetLevel()">🔄 Reintentar</button>
+        <button onclick="location.href='menu.html'">🏠 Menú</button>
+    </div>
+    
+    <p class="instructions">Usa las flechas ⬆️⬇️⬅️➡️ para llegar a la meta 🎯</p>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const cellSize = 40;
+        const cols = canvas.width / cellSize;
+        const rows = canvas.height / cellSize;
+        
+        let player = { x: 0, y: 0 };
+        let goal = { x: cols - 1, y: rows - 1 };
+        let level = 1;
+        let maze = [];
+        let startTime = Date.now();
+        let timerInterval;
+        
+        function generateMaze() {
+            maze = Array(rows).fill().map(() => Array(cols).fill(1));
+            
+            function carve(x, y) {
+                maze[y][x] = 0;
+                
+                const dirs = [
+                    [0, -1], [1, 0], [0, 1], [-1, 0]
+                ].sort(() => Math.random() - 0.5);
+                
+                for (let [dx, dy] of dirs) {
+                    const nx = x + dx * 2;
+                    const ny = y + dy * 2;
+                    
+                    if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && maze[ny][nx] === 1) {
+                        maze[y + dy][x + dx] = 0;
+                        carve(nx, ny);
+                    }
+                }
+            }
+            
+            carve(0, 0);
+            maze[0][0] = 0;
+            maze[rows - 1][cols - 1] = 0;
+        }
+        
+        function drawMaze() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (maze[y][x] === 1) {
+                        const gradient = ctx.createLinearGradient(
+                            x * cellSize, y * cellSize,
+                            x * cellSize + cellSize, y * cellSize + cellSize
+                        );
+                        gradient.addColorStop(0, '#667eea');
+                        gradient.addColorStop(1, '#764ba2');
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#555';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    } else {
+                        ctx.fillStyle = '#f0f0f0';
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+            
+            // Draw goal
+            ctx.font = '30px Arial';
+            ctx.fillText('🎯', goal.x * cellSize + 5, goal.y * cellSize + 30);
+            
+            // Draw player
+            ctx.fillText('😊', player.x * cellSize + 5, player.y * cellSize + 30);
+            
+            // Draw trail effect
+            ctx.fillStyle = 'rgba(255, 107, 157, 0.3)';
+            ctx.beginPath();
+            ctx.arc(player.x * cellSize + cellSize/2, player.y * cellSize + cellSize/2, cellSize/3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function movePlayer(dx, dy) {
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+            
+            if (newX >= 0 && newX < cols && newY >= 0 && newY < rows && maze[newY][newX] === 0) {
+                player.x = newX;
+                player.y = newY;
+                playSound(300, 50);
+                
+                if (player.x === goal.x && player.y === goal.y) {
+                    winLevel();
+                }
+                
+                drawMaze();
+            }
+        }
+        
+        function winLevel() {
+            clearInterval(timerInterval);
+            playSound(800, 200);
+            setTimeout(() => {
+                alert('🎉 ¡Nivel completado! 🎉');
+                level++;
+                document.getElementById('level').textContent = level;
+                resetLevel();
+            }, 100);
+        }
+        
+        function resetLevel() {
+            player = { x: 0, y: 0 };
+            goal = { x: cols - 1, y: rows - 1 };
+            generateMaze();
+            drawMaze();
+            startTime = Date.now();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('time').textContent = elapsed;
+            }, 1000);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp':
+                    e.preventDefault();
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+        
+        function playSound(freq, duration) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.2;
+                osc.start();
+                osc.stop(ctx.currentTime + duration / 1000);
+            } catch(e) {}
+        }
+        
+        resetLevel();
+    </script>
+</body>
+</html>

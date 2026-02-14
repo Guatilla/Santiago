@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo Publicar Katt Games</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .option-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .option-card:hover {
+            transform: translateY(-10px);
+        }
+        .option-card h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        .option-card .difficulty {
+            background: rgba(255,255,255,0.3);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .option-card ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+        .option-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .option-card li:last-child {
+            border-bottom: none;
+        }
+        .btn {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .steps {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        .step {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .step h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .games-list {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .game-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .test-btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 30px auto;
+            background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 30px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        .test-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Publica tus Juegos GRATIS</h1>
+        <p class="subtitle">Elige la opción que prefieras y comparte tus juegos con el mundo</p>
+        
+        <div class="options">
+            <div class="option-card">
+                <h2>⚡ NETLIFY</h2>
+                <div class="difficulty">SÚPER FÁCIL</div>
+                <p>La forma más rápida de publicar. Solo arrastra la carpeta y listo.</p>
+                <ul>
+                    <li>✅ 2 minutos</li>
+                    <li>✅ Sin registros complicados</li>
+                    <li>✅ URL instantánea</li>
+                    <li>✅ Ideal para principiantes</li>
+                </ul>
+                <a href="https://app.netlify.com/drop" target="_blank" class="btn">Ir a Netlify Drop</a>
+            </div>
+            
+            <div class="option-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h2>🐙 GITHUB PAGES</h2>
+                <div class="difficulty">FÁCIL</div>
+                <p>Más profesional. Perfecto si quieres una URL personalizada.</p>
+                <ul>
+                    <li>✅ 5-10 minutos</li>
+                    <li>✅ URL profesional</li>
+                    <li>✅ Control total</li>
+                    <li>✅ Gratis para siempre</li>
+                </ul>
+                <a href="https://github.com/signup" target="_blank" class="btn">Crear cuenta GitHub</a>
+            </div>
+        </div>
+        
+        <a href="menu.html" class="test-btn">🎮 PROBAR JUEGOS LOCALMENTE 🎮</a>
+        
+        <div class="steps">
+            <h2 style="color: #667eea; text-align: center; margin-bottom: 20px;">📋 Pasos para Netlify (Recomendado)</h2>
+            
+            <div class="step">
+                <h3>Paso 1: Abre Netlify Drop</h3>
+                <p>Haz clic en el botón de arriba o ve a: <strong>app.netlify.com/drop</strong></p>
+            </div>
+            
+            <div class="step">
+                <h3>Paso 2: Arrastra la carpeta</h3>
+                <p>Arrastra toda la carpeta <strong>KattGames-Web</strong> a la ventana del navegador</p>
+            </div>
+            
+            <div class="step">
+                <h3>Paso 3: ¡Listo!</h3>
+                <p>Te darán una URL como: <strong>random-name.netlify.app</strong><br>
+                Añade <strong>/menu.html</strong> al final para ver todos los juegos</p>
+            </div>
+        </div>
+        
+        <div class="games-list">
+            <h2 style="text-align: center; margin-bottom: 20px;">🎯 13 Juegos Incluidos</h2>
+            <div class="games-grid">
+                <div class="game-item">🥚 Atrapa Huevos</div>
+                <div class="game-item">🧠 Memoria</div>
+                <div class="game-item">🦘 Salta y Corre</div>
+                <div class="game-item">🎨 Pintar</div>
+                <div class="game-item">🎵 Simón Dice</div>
+                <div class="game-item">🫧 Burbujas</div>
+                <div class="game-item">🌀 Laberinto</div>
+                <div class="game-item">🔨 Golpea Topos</div>
+                <div class="game-item">⭐ Atrapa Estrellas</div>
+                <div class="game-item">🏎️ Carrera Loca</div>
+                <div class="game-item">🧱 Constructor LEGO</div>
+                <div class="game-item">🏗️ Torre de Bloques</div>
+                <div class="game-item">👗 Fashion Star</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 40px; padding: 30px; background: #f8f9fa; border-radius: 15px; text-align: center;">
+            <h3 style="color: #667eea; margin-bottom: 15px;">💡 Consejos</h3>
+            <p style="margin: 10px 0;">✅ Los juegos funcionan en cualquier dispositivo (PC, tablet, celular)</p>
+            <p style="margin: 10px 0;">✅ No necesitas conocimientos técnicos</p>
+            <p style="margin: 10px 0;">✅ Es 100% gratis y sin publicidad</p>
+            <p style="margin: 10px 0;">✅ Puedes compartir la URL con quien quieras</p>
+        </div>
+    </div>
+</body>
+</html>

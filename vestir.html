@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Star</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 50%, #ff69b4 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .main-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .theme-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            width: 100%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .avatar-stage {
+            background: linear-gradient(180deg, #87ceeb 0%, #ffd89b 100%);
+            border: 5px solid #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            min-width: 400px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .avatar {
+            position: relative;
+            width: 200px;
+            height: 400px;
+        }
+        
+        .avatar-part {
+            position: absolute;
+            font-size: 60px;
+            transition: all 0.3s ease;
+        }
+        
+        .head { top: 0; left: 50%; transform: translateX(-50%); font-size: 80px; }
+        .body { top: 100px; left: 50%; transform: translateX(-50%); font-size: 100px; }
+        .legs { top: 240px; left: 50%; transform: translateX(-50%); font-size: 80px; }
+        .shoes { top: 340px; left: 50%; transform: translateX(-50%); font-size: 60px; }
+        .accessory { top: 20px; left: 50%; transform: translateX(-50%); font-size: 50px; z-index: 10; }
+        
+        .wardrobe {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            flex: 1;
+            min-width: 350px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .category {
+            margin-bottom: 25px;
+        }
+        
+        .category-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ff69b4;
+            margin-bottom: 12px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px;
+        }
+        
+        .item-btn {
+            background: linear-gradient(135deg, #ffeaa7 0%, #ffd89b 100%);
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .item-btn:hover {
+            transform: scale(1.15);
+            border-color: #ff69b4;
+            box-shadow: 0 5px 20px rgba(255,105,180,0.5);
+        }
+        
+        .item-btn.selected {
+            border: 4px solid #ff1493;
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            box-shadow: 0 5px 20px rgba(255,20,147,0.6);
+            animation: bounce 0.5s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.8em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin: 20px auto;
+            text-align: center;
+            max-width: 300px;
+        }
+        
+        .rating-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .rating-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 500px;
+        }
+        
+        .rating-stars {
+            font-size: 5em;
+            margin: 30px 0;
+            animation: starShine 1s ease-in-out;
+        }
+        
+        @keyframes starShine {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .rating-message {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>👗 FASHION STAR 👗</h1>
+    
+    <div class="theme-banner" id="themeBanner">
+        Tema: <span id="themeText">FIESTA EN LA PLAYA</span> 🏖️
+    </div>
+    
+    <div class="timer" id="timer">Tiempo: 60s</div>
+    
+    <div class="main-container">
+        <div class="avatar-stage">
+            <div class="avatar" id="avatar">
+                <div class="avatar-part head">😊</div>
+                <div class="avatar-part accessory" id="accessory"></div>
+                <div class="avatar-part body" id="body">👔</div>
+                <div class="avatar-part legs" id="legs">👖</div>
+                <div class="avatar-part shoes" id="shoes">👟</div>
+            </div>
+        </div>
+        
+        <div class="wardrobe">
+            <div class="category">
+                <div class="category-title">👔 Ropa Superior</div>
+                <div class="items-grid">
+                    <div class="item-btn" onclick="selectItem('body', '👔', 'formal')">👔</div>
+                    <div class="item-btn" onclick="selectItem('body', '👗', 'elegante')">👗</div>
+                    <div class="item-btn" onclick="selectItem('body', '👕', 'casual')">👕</div>
+                    <div class="item-btn" onclick="selectItem('body', '🎽', 'deportiva')">🎽</div>
+                    <div class="item-btn" onclick="selectItem('body', '🩱', 'playa')">🩱</div>
+                    <div class="item-btn" onclick="selectItem('body', '🦺', 'trabajo')">🦺</div>
+                    <div class="item-btn" onclick="selectItem('body', '💃', 'fiesta')">💃</div>
+                    <div class="item-btn" onclick="selectItem('body', '🤵', 'gala')">🤵</div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title">👖 Pantalones</div>
+                <div class="items-grid">
+                    <div class="item-btn" onclick="selectItem('legs', '👖', 'casual')">👖</div>
+                    <div class="item-btn" onclick="selectItem('legs', '🩳', 'verano')">🩳</div>
+                    <div class="item-btn" onclick="selectItem('legs', '👗', 'elegante')">👗</div>
+                    <div class="item-btn" onclick="selectItem('legs', '🩱', 'playa')">🩱</div>
+                    <div class="item-btn" onclick="selectItem('legs', '🎿', 'deportiva')">🎿</div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title">👟 Zapatos</div>
+                <div class="items-grid">
+                    <div class="item-btn" onclick="selectItem('shoes', '👟', 'deportivo')">👟</div>
+                    <div class="item-btn" onclick="selectItem('shoes', '👠', 'elegante')">👠</div>
+                    <div class="item-btn" onclick="selectItem('shoes', '🥿', 'casual')">🥿</div>
+                    <div class="item-btn" onclick="selectItem('shoes', '👢', 'botas')">👢</div>
+                    <div class="item-btn" onclick="selectItem('shoes', '🩴', 'playa')">🩴</div>
+                    <div class="item-btn" onclick="selectItem('shoes', '🥾', 'montaña')">🥾</div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title">✨ Accesorios</div>
+                <div class="items-grid">
+                    <div class="item-btn" onclick="selectItem('accessory', '👑', 'realeza')">👑</div>
+                    <div class="item-btn" onclick="selectItem('accessory', '🎩', 'elegante')">🎩</div>
+                    <div class="item-btn" onclick="selectItem('accessory', '🧢', 'casual')">🧢</div>
+                    <div class="item-btn" onclick="selectItem('accessory', '🎀', 'lindo')">🎀</div>
+                    <div class="item-btn" onclick="selectItem('accessory', '👒', 'playa')">👒</div>
+                    <div class="item-btn" onclick="selectItem('accessory', '🎓', 'graduacion')">🎓</div>
+                    <div class="item-btn" onclick="selectItem('accessory', '', 'ninguno')">❌</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button onclick="showRating()">⭐ Ver mi Puntuación</button>
+        <button onclick="newTheme()">🔄 Nuevo Tema</button>
+        <button onclick="location.href='menu.html'">🏠 Menú</button>
+    </div>
+    
+    <div class="rating-screen" id="ratingScreen">
+        <div class="rating-content">
+            <div class="rating-message">¡Tu outfit ha sido calificado!</div>
+            <div class="rating-stars" id="stars"></div>
+            <div class="score-display" id="scoreDisplay"></div>
+            <div id="feedback" style="font-size: 1.5em; margin: 20px 0;"></div>
+            <button onclick="closeRating()">Continuar Vistiendo</button>
+            <button onclick="newTheme()">Nuevo Tema</button>
+        </div>
+    </div>
+    
+    <script>
+        const themes = [
+            { name: 'FIESTA EN LA PLAYA', emoji: '🏖️', keywords: ['playa', 'verano', 'casual'] },
+            { name: 'NOCHE DE GALA', emoji: '✨', keywords: ['gala', 'elegante', 'formal', 'realeza'] },
+            { name: 'DÍA CASUAL', emoji: '☀️', keywords: ['casual', 'deportivo'] },
+            { name: 'FIESTA DE CUMPLEAÑOS', emoji: '🎉', keywords: ['fiesta', 'lindo', 'casual'] },
+            { name: 'DÍA DE GRADUACIÓN', emoji: '🎓', keywords: ['graduacion', 'formal', 'elegante'] },
+            { name: 'AVENTURA EN LA MONTAÑA', emoji: '⛰️', keywords: ['montaña', 'deportiva', 'casual'] },
+            { name: 'BODA REAL', emoji: '💒', keywords: ['gala', 'elegante', 'realeza', 'formal'] },
+            { name: 'DÍA DEPORTIVO', emoji: '⚽', keywords: ['deportiva', 'deportivo', 'casual'] }
+        ];
+        
+        let currentTheme = themes[0];
+        let outfit = {
+            body: { emoji: '👔', type: 'formal' },
+            legs: { emoji: '👖', type: 'casual' },
+            shoes: { emoji: '👟', type: 'deportivo' },
+            accessory: { emoji: '', type: 'ninguno' }
+        };
+        
+        let timeLeft = 60;
+        let timerInterval = null;
+        
+        function selectItem(part, emoji, type) {
+            outfit[part] = { emoji, type };
+            document.getElementById(part).textContent = emoji;
+            playSound(500, 100);
+            
+            // Visual feedback
+            event.target.classList.add('selected');
+            setTimeout(() => event.target.classList.remove('selected'), 500);
+        }
+        
+        function calculateScore() {
+            let score = 50; // Base score
+            let matches = 0;
+            
+            // Check how many items match the theme
+            Object.values(outfit).forEach(item => {
+                if (currentTheme.keywords.includes(item.type)) {
+                    matches++;
+                    score += 12;
+                }
+            });
+            
+            // Bonus for complete outfit
+            if (outfit.accessory.emoji !== '') {
+                score += 10;
+            }
+            
+            // Time bonus
+            score += Math.floor(timeLeft / 2);
+            
+            return { score: Math.min(100, score), matches };
+        }
+        
+        function showRating() {
+            const { score, matches } = calculateScore();
+            const stars = Math.ceil(score / 20);
+            
+            document.getElementById('stars').textContent = '⭐'.repeat(stars);
+            document.getElementById('scoreDisplay').textContent = score + '/100';
+            
+            let feedback = '';
+            if (score >= 90) {
+                feedback = '¡PERFECTO! ¡Eres una estrella de la moda! 🌟';
+            } else if (score >= 75) {
+                feedback = '¡Excelente! ¡Tu outfit es increíble! 💖';
+            } else if (score >= 60) {
+                feedback = '¡Muy bien! Buen sentido de la moda 👍';
+            } else if (score >= 40) {
+                feedback = '¡No está mal! Sigue intentando 😊';
+            } else {
+                feedback = '¡Intenta combinar más con el tema! 💪';
+            }
+            
+            feedback += `<br><br>Piezas que combinan: ${matches}/4`;
+            
+            document.getElementById('feedback').innerHTML = feedback;
+            document.getElementById('ratingScreen').style.display = 'flex';
+            
+            playSound(800, 200);
+            setTimeout(() => playSound(1000, 200), 200);
+            setTimeout(() => playSound(1200, 300), 400);
+        }
+        
+        function closeRating() {
+            document.getElementById('ratingScreen').style.display = 'none';
+        }
+        
+        function newTheme() {
+            currentTheme = themes[Math.floor(Math.random() * themes.length)];
+            document.getElementById('themeText').textContent = currentTheme.name;
+            document.getElementById('themeBanner').innerHTML = `Tema: <span id="themeText">${currentTheme.name}</span> ${currentTheme.emoji}`;
+            
+            // Reset timer
+            timeLeft = 60;
+            if (timerInterval) clearInterval(timerInterval);
+            startTimer();
+            
+            closeRating();
+            playSound(600, 150);
+        }
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = `Tiempo: ${timeLeft}s`;
+                
+                if (timeLeft <= 10) {
+                    document.getElementById('timer').style.background = 'linear-gradient(135deg, #ff0000 0%, #ff6b6b 100%)';
+                    if (timeLeft > 0) playSound(800, 50);
+                } else {
+                    document.getElementById('timer').style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showRating();
+                }
+            }, 1000);
+        }
+        
+        function playSound(freq, duration) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.1;
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration / 1000);
+            } catch(e) {}
+        }
+        
+        // Start timer on load
+        startTimer();
+    </script>
+</body>
+</html>

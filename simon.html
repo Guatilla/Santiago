@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simón Dice</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            margin-bottom: 30px;
+        }
+        
+        .score {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 35px;
+            border-radius: 15px;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(2, 200px);
+            grid-template-rows: repeat(2, 200px);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .simon-btn {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border: 5px solid rgba(255,255,255,0.3);
+        }
+        
+        .simon-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .simon-btn.red { background-color: #e74c3c; }
+        .simon-btn.green { background-color: #2ecc71; }
+        .simon-btn.blue { background-color: #3498db; }
+        .simon-btn.yellow { background-color: #f1c40f; }
+        
+        .simon-btn.active.red { background-color: #ff6b6b; box-shadow: 0 0 30px #e74c3c; }
+        .simon-btn.active.green { background-color: #5ff39e; box-shadow: 0 0 30px #2ecc71; }
+        .simon-btn.active.blue { background-color: #74b9ff; box-shadow: 0 0 30px #3498db; }
+        .simon-btn.active.yellow { background-color: #ffeaa7; box-shadow: 0 0 30px #f1c40f; }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d3436;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            color: #fff;
+            font-size: 1.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎵 Simón Dice 🎵</h1>
+    
+    <div class="score">Nivel: <span id="level">0</span></div>
+    
+    <div class="message" id="message">Presiona EMPEZAR para jugar</div>
+    
+    <div class="game-board">
+        <div class="simon-btn green" data-color="green" data-sound="329.63"></div>
+        <div class="simon-btn red" data-color="red" data-sound="261.63"></div>
+        <div class="simon-btn yellow" data-color="yellow" data-sound="293.66"></div>
+        <div class="simon-btn blue" data-color="blue" data-sound="246.94"></div>
+    </div>
+    
+    <div class="controls">
+        <button id="startBtn" onclick="startGame()">🎮 EMPEZAR</button>
+        <button onclick="location.href='menu.html'">🏠 Menú</button>
+    </div>
+    
+    <script>
+        let sequence = [];
+        let playerSequence = [];
+        let level = 0;
+        let isPlaying = false;
+        let canClick = false;
+        
+        const colors = ['green', 'red', 'yellow', 'blue'];
+        const btns = document.querySelectorAll('.simon-btn');
+        const messageEl = document.getElementById('message');
+        const levelEl = document.getElementById('level');
+        const startBtn = document.getElementById('startBtn');
+        
+        btns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!canClick) return;
+                const color = this.dataset.color;
+                const sound = parseFloat(this.dataset.sound);
+                activateButton(this, sound);
+                playerSequence.push(color);
+                checkSequence();
+            });
+        });
+        
+        function startGame() {
+            sequence = [];
+            playerSequence = [];
+            level = 0;
+            isPlaying = true;
+            startBtn.disabled = true;
+            nextLevel();
+        }
+        
+        function nextLevel() {
+            level++;
+            levelEl.textContent = level;
+            playerSequence = [];
+            messageEl.textContent = '¡Mira la secuencia!';
+            canClick = false;
+            
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            sequence.push(randomColor);
+            
+            playSequence();
+        }
+        
+        function playSequence() {
+            let i = 0;
+            const interval = setInterval(() => {
+                const color = sequence[i];
+                const btn = document.querySelector(`[data-color="${color}"]`);
+                const sound = parseFloat(btn.dataset.sound);
+                activateButton(btn, sound);
+                
+                i++;
+                if (i >= sequence.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        messageEl.textContent = '¡Tu turno!';
+                        canClick = true;
+                    }, 600);
+                }
+            }, 800);
+        }
+        
+        function activateButton(btn, frequency) {
+            btn.classList.add('active');
+            playSound(frequency, 400);
+            
+            setTimeout(() => {
+                btn.classList.remove('active');
+            }, 400);
+        }
+        
+        function checkSequence() {
+            const currentIndex = playerSequence.length - 1;
+            
+            if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+                // Wrong!
+                messageEl.textContent = '❌ ¡Perdiste! Nivel alcanzado: ' + level;
+                canClick = false;
+                isPlaying = false;
+                startBtn.disabled = false;
+                playSound(150, 500);
+                flashButtons();
+                return;
+            }
+            
+            if (playerSequence.length === sequence.length) {
+                // Correct sequence!
+                canClick = false;
+                messageEl.textContent = '✅ ¡Correcto!';
+                playSound(523.25, 200);
+                setTimeout(() => {
+                    nextLevel();
+                }, 1000);
+            }
+        }
+        
+        function flashButtons() {
+            let count = 0;
+            const interval = setInterval(() => {
+                btns.forEach(btn => btn.classList.toggle('active'));
+                count++;
+                if (count >= 6) {
+                    clearInterval(interval);
+                    btns.forEach(btn => btn.classList.remove('active'));
+                }
+            }, 200);
+        }
+        
+        function playSound(frequency, duration) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.value = frequency;
+                gain.gain.value = 0.3;
+                osc.start();
+                osc.stop(ctx.currentTime + duration / 1000);
+            } catch(e) {}
+        }
+    </script>
+</body>
+</html>
